@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Writing Feedback Studio — Tunisian Exam AI</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & Cairo (Arabic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+              arabic: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+    .font-ar {
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+    }
+
+    /* Smooth gauge & progress bar transitions */
+    .gauge-ring {
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-fill {
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Interactive inline highlight pills */
+    .hl-span {
+      cursor: pointer;
+      border-radius: 0.375rem;
+      padding: 0.1rem 0.32rem;
+      transition: all 0.18s ease;
+      display: inline;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .hl-task {
+      background-color: #eef2ff;
+      border-bottom: 2px solid #6366f1;
+      color: #312e81;
+    }
+    .hl-task:hover {
+      background-color: #e0e7ff;
+    }
+    .hl-lexis {
+      background-color: #fffbeb;
+      border-bottom: 2px solid #f59e0b;
+      color: #78350f;
+    }
+    .hl-lexis:hover {
+      background-color: #fef3c7;
+    }
+    .hl-mech {
+      background-color: #fff1f2;
+      border-bottom: 2px solid #f43f5e;
+      color: #881337;
+    }
+    .hl-mech:hover {
+      background-color: #ffe4e6;
+    }
+    .hl-fixed {
+      background-color: #ecfdf5;
+      border-bottom: 2px solid #10b981;
+      color: #065f46;
+      font-weight: 500;
+    }
+    .hl-fixed:hover {
+      background-color: #d1fae5;
+    }
+    .hl-active {
+      outline: 2px solid #4f46e5;
+      outline-offset: 2px;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.18);
+    }
+    .hl-dimmed {
+      opacity: 0.35;
+    }
+
+    /* Subtle custom scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-display font-extrabold text-sm shadow-sm">
+          WF
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-slate-900 text-sm sm:text-base leading-tight">
+              Writing Feedback Studio
+            </h1>
+            <span id="sampleBadge" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-mono font-semibold">
+              T1-01
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block">
+            Tunisian Exam Rubric (0.25 Scale) • Verified Socratic Feedback
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Global Actions -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Bilingual Toggle (EN | عربي) -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" role="group" aria-label="Language toggle">
+          <button id="btnLangEn" onclick="setLang('en')"
+            class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-indigo-700 shadow-sm">
+            EN
+          </button>
+          <button id="btnLangAr" onclick="setLang('ar')"
+            class="px-2.5 py-1 rounded-lg text-xs font-bold font-ar transition-all duration-200 text-slate-600 hover:text-slate-900">
+            عربي
+          </button>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="flex flex-wrap items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-0.5">
+          <button id="btnModeNew" onclick="switchMode('new')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-indigo-700 hover:bg-white/70">
+            + New Essay
+          </button>
+          <button id="btnModeDiagnostic" onclick="switchMode('diagnostic')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-slate-900 shadow-sm">
+            Annotated Feedback
+          </button>
+          <button id="btnModeHelper" onclick="switchMode('helper')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+            <span>Arabic Helper</span>
+            <span class="hidden sm:inline font-ar text-[11px] opacity-80">/ مساعد الأفكار</span>
+          </button>
+          <button id="btnModePreview" onclick="switchMode('preview')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900">
+            Final Draft
+          </button>
+        </div>
+
+        <!-- Sound Effects Toggle (Duolingo-style audio) -->
+        <button id="btnSoundToggle" onclick="toggleSound()" title="Toggle sound effects"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/80 hover:bg-indigo-100 transition-colors"
+          aria-label="Toggle sound effects">
+          🔊
+        </button>
+
+        <!-- Reset Button -->
+        <button onclick="resetAllFixes()" title="Reset all fixes"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:text-rose-600 transition-colors">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- ==================== SCORE OVERVIEW DASHBOARD ==================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Overall Radial Gauge Card -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex items-center gap-5">
+        <div class="relative w-28 h-28 flex-shrink-0">
+          <svg class="w-28 h-28 -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#f1f5f9" stroke-width="10" />
+            <circle id="overallGauge" cx="60" cy="60" r="50" fill="none" stroke="url(#scoreGrad)"
+              stroke-width="10" stroke-linecap="round"
+              stroke-dasharray="314.16" stroke-dashoffset="314.16" class="gauge-ring" />
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#4f46e5" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="overallScoreVal" class="font-display font-extrabold text-xl text-slate-900 leading-none">5.50</span>
+            <span class="text-[11px] font-semibold text-slate-400 mt-1">/ 8.00</span>
+          </div>
+        </div>
+
+        <div class="min-w-0 flex-1 space-y-1.5">
+          <span id="scoreStatusBadge"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200/80 transition-colors">
+            <span id="scoreStatusDot" class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+            <span id="scoreStatusText">Initial Band Score</span>
+          </span>
+          <h2 id="scoreHeading" class="font-display font-bold text-lg text-slate-900">Solid Foundation</h2>
+          <p id="scoreSubtext" class="text-xs text-slate-500 leading-relaxed">
+            Click any highlighted phrase to fix it and watch your projected score climb toward <span class="font-semibold text-emerald-700">7.50 / 8</span>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Criterion Cards -->
+      <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Criterion A: Task & Style -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between hover:border-indigo-200 transition-colors">
+          <div id="critABox">
+            <div class="flex items-center justify-between gap-2" dir="ltr">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 font-display font-bold text-xs">A</span>
+              <span class="font-display font-bold text-lg text-slate-900"><span id="scoreA">2.75</span> <span class="text-xs font-medium text-slate-400">/ 3.00</span></span>
+            </div>
+            <h3 id="critATitle" class="font-semibold text-sm text-slate-800 mt-3">Task &amp; Content</h3>
+            <p id="critADesc" class="text-xs text-slate-500 mt-1 leading-relaxed">Clear stance &amp; 4 arguments; missing FB post tone (-0.25 only).</p>
+          </div>
+          <div class="mt-4">
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="barA" class="h-full bg-indigo-600 rounded-full bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Criterion L: Lexis & Grammar -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between hover:border-amber-200 transition-colors">
+          <div id="critLBox">
+            <div class="flex items-center justify-between gap-2" dir="ltr">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-50 text-amber-600 font-display font-bold text-xs">L</span>
+              <span class="font-display font-bold text-lg text-slate-900"><span id="scoreL">1.25</span> <span class="text-xs font-medium text-slate-400">/ 3.00</span></span>
+            </div>
+            <h3 id="critLTitle" class="font-semibold text-sm text-slate-800 mt-3">Lexis &amp; Grammar</h3>
+            <p id="critLDesc" class="text-xs text-slate-500 mt-1 leading-relaxed">Grammar: 0.50/1.50 (7 errors) • Lexis: 0.75/1.50 (3 errors).</p>
+          </div>
+          <div class="mt-4">
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="barL" class="h-full bg-amber-500 rounded-full bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Criterion M: Mechanics -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between hover:border-rose-200 transition-colors">
+          <div id="critMBox">
+            <div class="flex items-center justify-between gap-2" dir="ltr">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-rose-50 text-rose-600 font-display font-bold text-xs">M</span>
+              <span class="font-display font-bold text-lg text-slate-900"><span id="scoreM">1.50</span> <span class="text-xs font-medium text-slate-400">/ 2.00</span></span>
+            </div>
+            <h3 id="critMTitle" class="font-semibold text-sm text-slate-800 mt-3">Mechanics</h3>
+            <p id="critMDesc" class="text-xs text-slate-500 mt-1 leading-relaxed">Spelling: 1.00/1.00 (1 error) • Punctuation: 0.50/1.00 (4 errors).</p>
+          </div>
+          <div class="mt-4">
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="barM" class="h-full bg-rose-500 rounded-full bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: INLINE CLICK-TO-FIX MODE ==================== -->
+    <section id="viewDiagnostic" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN (7/12): Annotated Student Essay -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- Collapsible Prompt Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <button onclick="togglePrompt()"
+            class="w-full px-5 py-3 flex items-center justify-between text-left hover:bg-slate-50/70 transition-colors">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold">TASK PROMPT (8 MARKS)</span>
+              <span id="promptSubtitle" class="text-xs font-medium text-slate-500 hidden sm:inline">12-line Facebook post • Virtual vs. Conventional Schools</span>
+            </div>
+            <span id="promptChevron" class="text-slate-400 text-xs font-semibold">Show ▼</span>
+          </button>
+          <div id="promptBody" class="hidden px-5 pb-4 pt-1 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50/40">
+            More and more students are getting enrolled in virtual schools believing that online learning is much better and more efficient than face-to-face learning. Write a <strong>12-line Facebook post</strong> where you explain that virtual schools can never replace conventional ones. Support your opinion with at least <strong>3 sound arguments</strong>.
+          </div>
+        </div>
+
+        <!-- Annotated Script Container -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <!-- Filter Pills Bar -->
+          <div class="px-5 py-3 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div id="essayFilterBar" class="flex flex-wrap items-center gap-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Progress Strip -->
+          <div class="px-5 py-2.5 bg-white border-b border-slate-100 flex items-center justify-between gap-4">
+            <span id="essayInstructionText" class="text-xs font-medium text-slate-500">Click any highlighted phrase below to fix it inline</span>
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+              <div class="w-24 sm:w-32 h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="topProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <span id="topProgressText" class="text-xs font-bold text-emerald-700">0 / 13 fixed</span>
+            </div>
+          </div>
+
+          <!-- Live Annotated Student Script (Always LTR for English text) -->
+          <div class="p-6 sm:p-8" dir="ltr">
+            <article id="annotatedEssay" class="text-[16px] sm:text-[17px] leading-[2] text-slate-800 space-y-4 font-normal">
+              <!-- Populated dynamically by JS -->
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (5/12): Socratic Scaffolding & Inline Fix Cards -->
+      <div class="lg:col-span-5 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 id="feedbackPanelTitle" class="font-display font-bold text-sm text-slate-800">Socratic Scaffolding &amp; Fix Cards</h2>
+          <span id="visibleCountLabel" class="text-xs font-medium text-slate-400">13 issues</span>
+        </div>
+
+        <div id="feedbackList" class="space-y-3 max-h-[700px] overflow-y-auto custom-scroll pr-1 pb-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ARABIC IDEA HELPER (مساعد الأفكار للطلبة) ==================== -->
+    <section id="viewHelper" class="hidden max-w-4xl mx-auto space-y-5 font-ar" dir="rtl">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-5">
+        <!-- Header -->
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm flex-shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="font-bold text-lg sm:text-xl text-slate-900">مساعد الأفكار للطلبة (Arabic Idea Helper)</h2>
+            <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+              اكتب الفكرة التي تريد التعبير عنها بالعربية (أو بالدارجة التونسية) وسأساعدك في صياغتها بإنجليزية بسيطة ومناسبة لفقرتك:
+            </p>
+          </div>
+        </div>
+
+        <!-- Starter Chips -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-400">أفكار جاهزة للتجربة السريعة (اضغط على أي فكرة):</span>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="useArabicStarter('في المدرسة العادية الأستاذ يشرح الدرس مباشرة ويجاوب على أسئلتنا')"
+              class="text-right text-xs sm:text-sm px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-all">
+              💡 في المدرسة العادية الأستاذ يشرح الدرس مباشرة ويجاوب على أسئلتنا
+            </button>
+            <button onclick="useArabicStarter('التعليم عن بعد يضعف البصر بسبب الجلوس طويلا أمام الشاشة')"
+              class="text-right text-xs sm:text-sm px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-all">
+              💡 التعليم عن بعد يضعف البصر بسبب الجلوس طويلا أمام الشاشة
+            </button>
+            <button onclick="useArabicStarter('في القسم نتعلم الانضباط واحترام الوقت')"
+              class="text-right text-xs sm:text-sm px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-all">
+              💡 في القسم نتعلم الانضباط واحترام الوقت
+            </button>
+            <button onclick="useArabicStarter('أدعو الجميع لكتابة رأيهم في التعليقات')"
+              class="text-right text-xs sm:text-sm px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition-all">
+              💡 أدعو الجميع لكتابة رأيهم في التعليقات
+            </button>
+          </div>
+        </div>
+
+        <!-- Arabic Input Box -->
+        <div class="space-y-3">
+          <textarea id="arabicIdeaInput" rows="3"
+            class="w-full rounded-xl border border-slate-300 p-4 text-sm sm:text-base text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all resize-y"
+            placeholder="مثال: في المدرسة العادية نتعلم العمل الجماعي مع أصدقائنا..."></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-400">مدعوم بالذكاء الاصطناعي — صياغة بمستوى A2/B1 سهل وواضح</span>
+            <button id="btnFormulateIdea" onclick="formulateArabicIdea()"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+              <svg id="helperSpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span id="helperBtnText">صياغة بالإنجليزية البسيطة ✨</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Error Message Box -->
+        <div id="helperErrorBox" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-medium"></div>
+      </div>
+
+      <!-- AI Result Card -->
+      <div id="helperResultCard" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            ✓ جملتك بالإنجليزية البسيطة جاهزة
+          </span>
+        </div>
+
+        <!-- Simple English Output (LTR) -->
+        <div dir="ltr" class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/80 font-sans">
+          <p id="helperEnglishOut" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed"></p>
+        </div>
+
+        <!-- Vocabulary Breakdown -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-500">مفردات مهمة لتتعلمها من هذه الجملة:</h3>
+          <div id="helperVocabList" class="flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Writing Tip in Arabic -->
+        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 flex items-start gap-2.5">
+          <span class="text-base leading-none mt-0.5">📌</span>
+          <p id="helperTipOut" class="text-xs sm:text-sm text-indigo-900 leading-relaxed font-medium"></p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
+          <button onclick="insertHelperSentence()"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors flex items-center gap-1.5">
+            <span>+ أضف الجملة إلى مسودتي النهائية</span>
+            <span class="font-sans text-[11px] opacity-90">(Insert into Final Draft)</span>
+          </button>
+          <button onclick="copyHelperSentence()"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+            نسخ الجملة (Copy)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: FINAL DRAFT & FACEBOOK POST PREVIEW ==================== -->
+    <section id="viewPreview" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Free Edit Textarea -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-bold text-sm text-slate-900">Final Draft Editor</h2>
+            <p class="text-[11px] text-slate-500">Polish your post, add a call to action, or edit inserted Arabic Helper sentences.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="syncFreeEditFromInline(true)"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
+              Sync Inline Fixes
+            </button>
+            <button onclick="copyFinalDraft()"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors">
+              Copy Post
+            </button>
+          </div>
+        </div>
+        <div class="p-5 space-y-3">
+          <textarea id="freeEditArea" rows="13" dir="ltr"
+            oninput="freeEditDirty = true; updateFbPreviewFromText(this.value)"
+            class="w-full rounded-xl border border-slate-300 p-4 text-sm sm:text-[15px] leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 resize-y"></textarea>
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span id="wordCountBadge" class="font-medium">0 words</span>
+            <span class="text-slate-400">Tip: End with a question like "What do you think? Share your opinion below!"</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Facebook Post Preview -->
+      <div class="lg:col-span-5">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-display font-bold text-sm">
+                ST
+              </div>
+              <div>
+                <p class="text-sm font-bold text-slate-900 leading-tight">Student Writer</p>
+                <p class="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                  <span>Just now</span>
+                  <span>•</span>
+                  <span>Public 🌐</span>
+                </p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 text-[11px] font-bold">FB Preview</span>
+          </div>
+
+          <div id="fbPreviewBody" dir="ltr" class="p-5 text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+            <!-- Synced live by JS -->
+          </div>
+
+          <div class="px-4 py-2.5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-around text-xs font-semibold text-slate-500">
+            <span>👍 Like</span>
+            <span>💬 Comment</span>
+            <span>↗️ Share</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: NEW PROMPT & ESSAY STUDIO ==================== -->
+    <section id="viewNew" class="hidden max-w-4xl mx-auto space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900">New Writing Prompt &amp; Student Paragraph</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Powered by the <strong>Tunisian National Exam Examiner Constitution</strong> (0.25 scale, 4-tier error counting, max -0.25 genre weight, 0 penalty for incomplete drafts).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="loadPresetDoc('smartphones')"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 transition-colors">
+              Try Sample: Smartphones
+            </button>
+            <button onclick="loadPresetDoc('t101')"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+              Restore T1-01
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Custom Prompt -->
+          <div>
+            <label for="newPromptInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              1. Writing Prompt (8 Marks)
+            </label>
+            <textarea id="newPromptInput" rows="3"
+              class="w-full rounded-xl border border-slate-300 p-3.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 resize-y"
+              placeholder="e.g., Write a 12-line paragraph explaining whether smartphones should be allowed in high school classrooms. Support your opinion with 3 arguments."></textarea>
+          </div>
+
+          <!-- Student Paragraph -->
+          <div>
+            <label for="newEssayInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              2. Student Paragraph / Draft
+            </label>
+            <textarea id="newEssayInput" rows="8"
+              class="w-full rounded-xl border border-slate-300 p-3.5 text-sm sm:text-[15px] leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 resize-y"
+              placeholder="Write or paste the student's paragraph here..."></textarea>
+          </div>
+
+          <!-- Error Box -->
+          <div id="newEssayErrorBox" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-medium"></div>
+
+          <!-- Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <span class="text-xs text-slate-400">Tunisian Rubric: A (/3.00) • L (/3.00) • M (/2.00) in 0.25 steps.</span>
+            <button id="btnEvaluateNew" onclick="evaluateNewEssay()"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+              <svg id="newEssaySpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span id="newEssayBtnText">Evaluate &amp; Generate Feedback ✨</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== OPTIONAL FALLBACK API KEY MODAL ==================== -->
+  <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4 font-ar" dir="rtl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-900">🔑 إعداد مفتاح الذكاء الاصطناعي (للاختبار المحلي)</h3>
+        <button onclick="closeApiModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        إذا لم يتم ربط خادم Netlify بعد، يمكنك إدخال مفتاح Google AI Studio هنا للتجربة على متصفحك فقط.
+      </p>
+      <div dir="ltr">
+        <input id="apiKeyInput" type="password" placeholder="AIzaSy..."
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button onclick="clearApiKey()" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors">
+          مسح المفتاح
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeApiModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+            إلغاء
+          </button>
+          <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors">
+            حفظ وتفعيل ✓
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast"
+    class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // Default T1-01 Sample Data calibrated to the Tunisian Exam Examiner Constitution (Total = 5.50 / 8.00)
+    const DEFAULT_ISSUES = [
+      {
+        id: 1,
+        cat: 'task',
+        title: 'Opening Question Word',
+        titleAr: 'أداة الاستفهام في الجملة الافتتاحية',
+        original: 'How is better',
+        hint: 'When asking readers to choose between two specific options, we do not use "How". Which question word should you use instead?',
+        hintAr: 'عندما تطلب من القارئ الاختيار بين شيئين محددين، لا نستخدم "How". ما هي أداة الاستفهام المناسبة للاختيار في الإنجليزية؟',
+        example: 'Which is better:'
+      },
+      {
+        id: 2,
+        cat: 'lexis',
+        title: 'Zero Article for General Plurals',
+        titleAr: 'حذف أداة التعريف "the" مع الجمع العام',
+        original: 'the virtual schools',
+        hint: 'You are talking about virtual schools in general, not one specific institution. Do you need "the" before a general plural noun?',
+        hintAr: 'أنت تتحدث عن المدارس الافتراضية بشكل عام وليس عن مدرسة محددة. هل نحتاج إلى وضع "the" قبل اسم الجمع العام؟',
+        example: 'virtual schools'
+      },
+      {
+        id: 3,
+        cat: 'mech',
+        title: 'Commas Around Transitional Adverbs',
+        titleAr: 'الفواصل حول الظروف الاعتراضية',
+        original: 'honestly',
+        hint: 'Transitional adverbs like "honestly" interrupt the main clause. What punctuation marks should surround it?',
+        hintAr: 'الظروف الاعتراضية مثل "honestly" تعترض الجملة الأساسية. ما هي علامات الترقيم التي يجب وضعها قبلها وبعدها؟',
+        example: ', honestly,'
+      },
+      {
+        id: 4,
+        cat: 'mech',
+        title: 'Introductory Phrase Comma',
+        titleAr: 'الفاصلة بعد العبارة الافتتاحية',
+        original: 'to study online',
+        hint: 'When a sentence opens with an introductory infinitive phrase, add a comma to separate it from the main subject ("students").',
+        hintAr: 'عندما تبدأ الجملة بعبارة تمهيدية، يجب إضافة فاصلة لفصلها عن الفاعل الرئيسي ("students").',
+        example: 'to study online,'
+      },
+      {
+        id: 5,
+        cat: 'lexis',
+        title: 'Indefinite Article with Plural Noun',
+        titleAr: 'أداة النكرة "a" مع اسم الجمع',
+        original: 'a friends',
+        hint: 'Can the indefinite article "a" be used before a plural noun ("friends")? Remove it or replace it with a possessive.',
+        hintAr: 'هل يمكن استخدام أداة النكرة "a" قبل اسم جمع مثل "friends"؟ احذفها أو استبدلها بضمير ملكية مناسب.',
+        example: 'their friends'
+      },
+      {
+        id: 6,
+        cat: 'lexis',
+        title: 'Adjective vs. Pronoun ("other" vs "others")',
+        titleAr: 'الفرق بين الصفة "other" والضمير "others"',
+        original: 'others relationships',
+        hint: '"Others" is a pronoun and cannot precede a noun. Drop the "-s" before "relationships"—or try a natural collocation like "new friendships".',
+        hintAr: 'كلمة "others" ضمير ولا تأتي قبل الاسم. احذف حرف "-s" قبل "relationships"، أو استخدم تعبيراً طبيعياً مثل "new friendships".',
+        example: 'new friendships'
+      },
+      {
+        id: 7,
+        cat: 'mech',
+        title: 'Proper Noun Capitalization',
+        titleAr: 'الحرف الكبير لأسماء العلم والتطبيقات',
+        original: 'zoom',
+        hint: 'Names of specific apps and platforms are proper nouns in English. How should the first letter be written?',
+        hintAr: 'أسماء التطبيقات والمنصات المعروفة تُعد أسماء علم في الإنجليزية. كيف يجب أن يُكتب الحرف الأول منها؟',
+        example: 'Zoom'
+      },
+      {
+        id: 8,
+        cat: 'mech',
+        title: 'Word Spacing ("everyday" vs "every day")',
+        titleAr: 'الفرق بين "everyday" و "every day"',
+        original: 'everyday',
+        hint: '"Everyday" (one word) is an adjective (e.g., everyday life). When you mean "each day", write it as two words.',
+        hintAr: 'كلمة "everyday" (كلمة واحدة) هي صفة بمعنى يومي. أما عندما تقصد "كل يوم" فيجب كتابتها كلمتين منفصلتين.',
+        example: 'every day'
+      },
+      {
+        id: 9,
+        cat: 'lexis',
+        title: 'Redundant Object Pronoun',
+        titleAr: 'ضمير المفعول به الزائد',
+        original: 'rules to follow it',
+        hint: 'The noun "rules" is already the object of the verb "follow". Do you need the extra pronoun "it" at the end?',
+        hintAr: 'كلمة "rules" هي بالفعل المفعول به للفعل "follow". هل نحتاج إلى الضمير الزائد "it" في نهاية الجملة؟',
+        example: 'rules to follow'
+      },
+      {
+        id: 10,
+        cat: 'lexis',
+        title: 'Direct Translation Fragment (L1 Transfer)',
+        titleAr: 'جملة ناقصة بسبب الترجمة الحرفية من الفرنسية',
+        original: 'Without forgetting that',
+        hint: 'This is a literal translation from French ("Sans oublier que...") that creates a sentence fragment. Replace it with a clean linker like "Furthermore," or "Finally,".',
+        hintAr: 'هذه ترجمة حرفية من الفرنسية ("Sans oublier que...") وتجعل الجملة الإنجليزية ناقصة. استبدلها بأداة ربط صحيحة مثل "Furthermore," أو "Finally,".',
+        example: 'Furthermore,'
+      },
+      {
+        id: 11,
+        cat: 'lexis',
+        title: 'Adverb Placement with "be"',
+        titleAr: 'موقع ظرف التكرار "always" مع الفعل "be"',
+        original: 'be always',
+        hint: 'With a modal verb ("should") + "be", where does the frequency adverb "always" naturally go?',
+        hintAr: 'عند وجود فعل مساعد ("should") متبوعاً بـ "be"، أين نضع ظرف التكرار "always" بشكل طبيعي؟',
+        example: 'always be'
+      },
+      {
+        id: 12,
+        cat: 'lexis',
+        title: 'Plural Subject-Verb & Pronoun Agreement',
+        titleAr: 'تطابق الفعل والضمير مع الفاعل الجمع',
+        original: 'virtual schools has many drawbacks and it can',
+        hint: '"Virtual schools" is plural. Check both the verb ("has") and the pronoun ("it") so they agree with a plural subject.',
+        hintAr: 'الفاعل "virtual schools" جمع. راجع الفعل ("has") والضمير ("it") ليكونا متطابقين مع الجمع.',
+        example: 'virtual schools have many drawbacks and they can'
+      },
+      {
+        id: 13,
+        cat: 'lexis',
+        title: 'Singular Indefinite Pronoun',
+        titleAr: 'الضمير "everyone" يُعامل معاملة المفرد',
+        original: 'everyone go',
+        hint: 'Indefinite pronouns like "everyone" are always singular in English. What ending does the verb need?',
+        hintAr: 'الضمائر مثل "everyone" تُعامل دائماً معاملة المفرد في الإنجليزية. ماذا نضيف إلى نهاية الفعل؟',
+        example: 'everyone goes'
+      }
+    ];
+
+    const DEFAULT_DOC = {
+      id: 'T1-01',
+      promptTitle: '12-line Facebook post • Virtual vs. Conventional Schools',
+      promptText: 'More and more students are getting enrolled in virtual schools believing that online learning is much better and more efficient than face-to-face learning. Write a 12-line Facebook post where you explain that virtual schools can never replace conventional ones. Support your opinion with at least 3 sound arguments.',
+      essayText: `How is better conventional or virtual schools?
+
+No one can deny that many children use the virtual schools to study. They think that it is a good solution to study hard but honestly I think that virtual schools can never replace conventional ones.
+
+First of all, to study online students must buy computers which are very expensive. However, studying at school is free. Add to that, virtual school can't give the chance for students to talk with their friends. In contrast, at school students can play, talk with a friends and make others relationships. Moreover, if there is a weak internet connection, students can't join the zoom conversations but at school you must be in class everyday because there are rules to follow it. Without forgetting that many children use their computers to play video games and not for studying but at school you should be always focused.
+
+To sum up, virtual schools has many drawbacks and it can never replace conventional ones and I hope that everyone go to school instead of studying online at home.`,
+      baseScores: { a: 2.75, l: 1.25, m: 1.50 },
+      summaries: {
+        aEn: '4 sound arguments & clear stance; missing FB post tone (-0.25 max).',
+        aAr: '4 حجج مقنعة وموقف واضح؛ غياب طابع منشور فيسبوك (-0.25 فقط).',
+        lEn: 'Grammar: 0.50/1.50 (7 errors) • Lexis: 0.75/1.50 (3 errors).',
+        lAr: 'القواعد: 0.50/1.50 (7 أخطاء) • المفردات: 0.75/1.50 (3 أخطاء).',
+        mEn: 'Spelling: 1.00/1.00 (1 error) • Punctuation: 0.50/1.00 (4 errors).',
+        mAr: 'الإملاء: 1.00/1.00 (خطأ واحد) • الترقيم: 0.50/1.00 (4 أخطاء).'
+      },
+      issues: DEFAULT_ISSUES
+    };
+
+    let currentDoc = DEFAULT_DOC;
+    let ISSUES = currentDoc.issues;
+
+    // Category styling map
+    const CAT_META = {
+      task: {
+        short: 'Task & Content',
+        shortAr: 'المهمة والمحتوى',
+        badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        dot: 'bg-indigo-500',
+        activeRing: 'border-indigo-400 ring-2 ring-indigo-500/20'
+      },
+      lexis: {
+        short: 'Lexis & Grammar',
+        shortAr: 'المفردات والقواعد',
+        badge: 'bg-amber-50 text-amber-800 border-amber-200',
+        dot: 'bg-amber-500',
+        activeRing: 'border-amber-400 ring-2 ring-amber-500/20'
+      },
+      mech: {
+        short: 'Mechanics',
+        shortAr: 'الإملاء والترقيم',
+        badge: 'bg-rose-50 text-rose-700 border-rose-200',
+        dot: 'bg-rose-500',
+        activeRing: 'border-rose-400 ring-2 ring-rose-500/20'
+      }
+    };
+
+    // Global application state
+    let lang = 'en';
+    let activeId = 1;
+    let activeFilter = 'all';
+    const fixes = {};
+    const fixAttempts = {};
+    const fixFeedback = {};
+    const exampleRevealed = {};
+    let checkingId = null;
+    let freeEditDirty = false;
+    let lastHelperSentence = '';
+    let toastTimer = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // ==================== DUOLINGO-STYLE SOUND ENGINE (WEB AUDIO API) ====================
+    function getAudioCtx() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(ctx, freq, startTime, duration, type = 'triangle', peakGain = 0.16) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(peakGain, startTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    }
+
+    // Bright ascending chime for a correct answer
+    function playSuccessSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        playTone(ctx, 587.33, now, 0.14, 'triangle', 0.16);        // D5
+        playTone(ctx, 880.00, now + 0.09, 0.28, 'sine', 0.18);    // A5
+      } catch (e) {}
+    }
+
+    // Celebratory arpeggio when all issues in the paragraph are fixed
+    function playCelebrationSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        playTone(ctx, 523.25, now, 0.12, 'triangle', 0.15);        // C5
+        playTone(ctx, 659.25, now + 0.09, 0.12, 'triangle', 0.15); // E5
+        playTone(ctx, 783.99, now + 0.18, 0.14, 'triangle', 0.16); // G5
+        playTone(ctx, 1046.50, now + 0.27, 0.38, 'sine', 0.20);    // C6
+      } catch (e) {}
+    }
+
+    // Soft descending double-tone for an incorrect answer
+    function playErrorSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        playTone(ctx, 246.94, now, 0.15, 'triangle', 0.16);        // B3
+        playTone(ctx, 185.00, now + 0.12, 0.26, 'sawtooth', 0.09); // F#3
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btnSoundToggle');
+      if (btn) {
+        btn.textContent = soundEnabled ? '🔊' : '🔇';
+        btn.className = soundEnabled
+          ? 'px-2.5 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/80 hover:bg-indigo-100 transition-colors'
+          : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-colors';
+      }
+      if (soundEnabled) {
+        playSuccessSound();
+      }
+      showToast(soundEnabled
+        ? (lang === 'ar' ? 'تم تشغيل المؤثرات الصوتية 🔊' : 'Sound effects enabled 🔊')
+        : (lang === 'ar' ? 'تم كتم الصوت 🔇' : 'Sound effects muted 🔇'));
+    }
+
+    // Round to exact 0.25 Tunisian grading increments
+    function roundQuarter(n) {
+      return Math.round(Number(n) * 4) / 4;
+    }
+
+    // HTML escaping utility for safe rendering
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Optional local API key helpers (only used if server function is not deployed)
+    function getApiKey() {
+      try {
+        return localStorage.getItem('wf_gemini_api_key') || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = getApiKey();
+      document.getElementById('apiKeyModal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('apiKeyModal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      try {
+        if (val) {
+          localStorage.setItem('wf_gemini_api_key', val);
+          showToast('تم حفظ المفتاح وتفعيله بنجاح ✓');
+        } else {
+          localStorage.removeItem('wf_gemini_api_key');
+        }
+      } catch (e) {}
+      closeApiModal();
+    }
+
+    function clearApiKey() {
+      try { localStorage.removeItem('wf_gemini_api_key'); } catch (e) {}
+      document.getElementById('apiKeyInput').value = '';
+      showToast('تم مسح المفتاح.');
+    }
+
+    // Unified Gemini Caller:
+    // 1. Automatically uses hidden Netlify Function (/.netlify/functions/gemini) so students NEVER need an API key!
+    // 2. Gracefully falls back to direct Gemini API if running locally or inside Preview.
+    async function callGeminiAPI(payload) {
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const proxyRes = await fetch('/.netlify/functions/gemini', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (proxyRes.ok) {
+            return await proxyRes.json();
+          }
+        } catch (e) {
+          // Proxy not available in this environment; fall back below
+        }
+      }
+
+      const apiKey = getApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const response = await fetchWithBackoff(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      return await response.json();
+    }
+
+    // Toast notification helper
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-2');
+      }, 2800);
+    }
+
+    // Collapsible prompt toggle
+    function togglePrompt() {
+      const body = document.getElementById('promptBody');
+      const chev = document.getElementById('promptChevron');
+      if (!body || !chev) return;
+      const isHidden = body.classList.toggle('hidden');
+      chev.textContent = isHidden ? 'Show ▼' : 'Hide ▲';
+    }
+
+    // Bilingual language switcher ('en' | 'ar')
+    function setLang(newLang) {
+      lang = newLang;
+      const btnEn = document.getElementById('btnLangEn');
+      const btnAr = document.getElementById('btnLangAr');
+
+      if (lang === 'en') {
+        btnEn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-indigo-700 shadow-sm';
+        btnAr.className = 'px-2.5 py-1 rounded-lg text-xs font-bold font-ar transition-all duration-200 text-slate-600 hover:text-slate-900';
+      } else {
+        btnEn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900';
+        btnAr.className = 'px-2.5 py-1 rounded-lg text-xs font-bold font-ar transition-all duration-200 bg-white text-indigo-700 shadow-sm';
+      }
+      renderAll();
+    }
+
+    // Mode Switcher ('new' | 'diagnostic' | 'helper' | 'preview')
+    function switchMode(mode) {
+      const viewNew = document.getElementById('viewNew');
+      const diag = document.getElementById('viewDiagnostic');
+      const helper = document.getElementById('viewHelper');
+      const prev = document.getElementById('viewPreview');
+
+      const btnNew = document.getElementById('btnModeNew');
+      const btnDiag = document.getElementById('btnModeDiagnostic');
+      const btnHelper = document.getElementById('btnModeHelper');
+      const btnPrev = document.getElementById('btnModePreview');
+
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-slate-900 shadow-sm';
+      const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900';
+
+      viewNew.classList.add('hidden');
+      diag.classList.add('hidden');
+      diag.classList.remove('grid');
+      helper.classList.add('hidden');
+      prev.classList.add('hidden');
+      prev.classList.remove('grid');
+
+      btnNew.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-indigo-700 hover:bg-white/70';
+      btnDiag.className = inactiveCls;
+      btnHelper.className = inactiveCls + ' flex items-center gap-1.5';
+      btnPrev.className = inactiveCls;
+
+      if (mode === 'new') {
+        viewNew.classList.remove('hidden');
+        btnNew.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-indigo-600 text-white shadow-sm';
+      } else if (mode === 'diagnostic') {
+        diag.classList.remove('hidden');
+        diag.classList.add('grid');
+        btnDiag.className = activeCls;
+      } else if (mode === 'helper') {
+        helper.classList.remove('hidden');
+        btnHelper.className = activeCls + ' flex items-center gap-1.5';
+      } else {
+        if (!freeEditDirty) {
+          syncFreeEditFromInline(false);
+        }
+        prev.classList.remove('hidden');
+        prev.classList.add('grid');
+        btnPrev.className = activeCls;
+      }
+    }
+
+    // ==================== DYNAMIC ESSAY BUILDER & NEW EVALUATION ====================
+    function buildAnnotatedEssay() {
+      const container = document.getElementById('annotatedEssay');
+      const paragraphs = currentDoc.essayText.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const usedIssueIds = new Set();
+
+      const htmlParagraphs = paragraphs.map((para, pIdx) => {
+        const matches = [];
+        ISSUES.forEach(issue => {
+          if (usedIssueIds.has(issue.id) || !issue.original) return;
+          const idx = para.indexOf(issue.original);
+          if (idx !== -1) {
+            matches.push({ start: idx, end: idx + issue.original.length, issue });
+          }
+        });
+
+        matches.sort((a, b) => a.start - b.start);
+        const cleanMatches = [];
+        let cursor = 0;
+        for (const m of matches) {
+          if (m.start >= cursor) {
+            cleanMatches.push(m);
+            usedIssueIds.add(m.issue.id);
+            cursor = m.end;
+          }
+        }
+
+        let out = '';
+        let pos = 0;
+        for (const m of cleanMatches) {
+          out += escapeHtml(para.slice(pos, m.start));
+          out += `<span id="span-${m.issue.id}" data-id="${m.issue.id}" onclick="selectIssue(${m.issue.id}, true)" class="hl-span">${escapeHtml(m.issue.original)}</span>`;
+          pos = m.end;
+        }
+        out += escapeHtml(para.slice(pos));
+
+        const pCls = (pIdx === 0 && para.length < 90) ? 'font-semibold text-slate-900' : '';
+        return `<p class="${pCls}">${out}</p>`;
+      });
+
+      container.innerHTML = htmlParagraphs.join('');
+      document.getElementById('sampleBadge').textContent = currentDoc.id;
+      document.getElementById('promptSubtitle').textContent = currentDoc.promptTitle;
+      document.getElementById('promptBody').textContent = currentDoc.promptText;
+    }
+
+    function loadDocument(doc) {
+      currentDoc = doc;
+      ISSUES = doc.issues;
+      Object.keys(fixes).forEach(k => delete fixes[k]);
+      Object.keys(fixAttempts).forEach(k => delete fixAttempts[k]);
+      Object.keys(fixFeedback).forEach(k => delete fixFeedback[k]);
+      Object.keys(exampleRevealed).forEach(k => delete exampleRevealed[k]);
+      checkingId = null;
+      freeEditDirty = false;
+      activeFilter = 'all';
+      activeId = ISSUES.length > 0 ? ISSUES[0].id : null;
+
+      buildAnnotatedEssay();
+      renderAll();
+      syncFreeEditFromInline(false);
+    }
+
+    function loadPresetDoc(preset) {
+      if (preset === 't101') {
+        document.getElementById('newPromptInput').value = DEFAULT_DOC.promptText;
+        document.getElementById('newEssayInput').value = DEFAULT_DOC.essayText;
+        loadDocument(DEFAULT_DOC);
+        switchMode('diagnostic');
+        showToast('Restored built-in sample T1-01!');
+      } else if (preset === 'smartphones') {
+        document.getElementById('newPromptInput').value =
+          'Write a 10-line Facebook post explaining whether smartphones should be banned in classrooms. Support your opinion with at least 3 clear arguments.';
+        document.getElementById('newEssayInput').value =
+          `Should students use smartphones in class?\n\nIn my opinion, smartphones must be banned in classrooms because they causes many problems for learning. First, when a student have a phone on the desk, he always look at instagram and tiktok instead of listening to the teacher. Second, some students use their phones for cheating during exams which is not fair. Without forgetting that phones make students lazy because they search every answers on google.\n\nTo conclude, teachers should forbid phones at school so everyone can focus better and get good marks.`;
+        showToast('Loaded sample! Click "Evaluate & Generate Feedback" to analyze.');
+      }
+    }
+
+    async function evaluateNewEssay() {
+      const promptVal = document.getElementById('newPromptInput').value.trim();
+      const essayVal = document.getElementById('newEssayInput').value.trim();
+      const errBox = document.getElementById('newEssayErrorBox');
+      const btn = document.getElementById('btnEvaluateNew');
+      const spinner = document.getElementById('newEssaySpinner');
+      const btnText = document.getElementById('newEssayBtnText');
+
+      errBox.classList.add('hidden');
+      if (!promptVal || !essayVal) {
+        errBox.textContent = 'Please enter both a writing prompt and a student paragraph before evaluating.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      btnText.textContent = 'Evaluating with Tunisian Examiner AI...';
+
+      const systemPrompt = `ROLE & PERSONA:
+You are a Senior Tunisian National Exam (Baccalauréat) English Writing Examiner, rigorously trained in IELTS standardized assessment methodology, combined with the warm, Socratic coaching style of an expert EFL writing tutor.
+
+STRICT GRADING RULES (MICRO-COMPONENT BREAKDOWN + 4-TIER TUNISIAN ERROR-COUNT FORMULA):
+1. CRITERION INDEPENDENCE: Never double-penalize the same mistake across two sub-components. Classify every error cleanly into ONE micro-component only: Grammar, Lexis, Spelling, or Punctuation/Capitalization.
+2. FAIRNESS RULES (TUNISIAN EXAM PRACTICE):
+   - LIGHT GENRE WEIGHT (MAX -0.25): If the prompt asks for a specific genre (e.g., Facebook post, blog, email) and the student writes a regular paragraph without explicit genre markers, deduct ONLY 0.25 maximum.
+   - NO PENALTY FOR INCOMPLETE WRITING (0.00 DEDUCTION): If the student did not finish writing, do NOT deduct any marks simply for being unfinished. Evaluate strictly on what was written.
+3. CRITERION A — ADHERENCE TO TASK & CONTENT ADEQUACY (/3.00 in 0.25 steps):
+   - Arguments & Content (/1.50): 0.50 per clear argument (0.25 if brief), max 1.50.
+   - Clear Stance & Focus (/0.75).
+   - Genre Conventions (/0.25 max impact).
+   - Coherence & Organization (/0.50).
+4. CRITERION L — LEXICAL APPROPRIACY & GRAMMAR ACCURACY (/3.00 in 0.25 steps):
+   Split into Grammar (/1.50) and Lexis (/1.50). Count errors in EACH separately and apply the 4-tier Tunisian formula:
+   * 0-2 errors = 100% -> 1.50
+   * 3-5 errors = 50%  -> 0.75
+   * 6-7 errors = 25%  -> 0.50
+   * 8+ errors  = 0%   -> 0.00
+5. CRITERION M — MECHANICAL ACCURACY (/2.00 in 0.25 steps):
+   Split into Spelling (/1.00) and Punctuation/Capitalization (/1.00). Count errors in EACH separately and apply the same 4-tier formula:
+   * 0-2 errors = 100% -> 1.00
+   * 3-5 errors = 50%  -> 0.50
+   * 6-7 errors = 25%  -> 0.25
+   * 8+ errors  = 0%   -> 0.00
+
+FEEDBACK & HIGHLIGHT RULES:
+- Identify 5 to 12 high-impact errors.
+- Every "original" MUST be an exact, verbatim, character-for-character substring from the student's paragraph (1 to 7 words, non-overlapping).
+- "hint" (English) and "hintAr" (Arabic) MUST be Socratic guiding questions/hints—do NOT directly rewrite the sentence in the hint.
+- Provide a concise corrected phrase ONLY inside "example".
+- In summaryL_en / summaryL_ar and summaryM_en / summaryM_ar, mention the brief sub-score breakdown (e.g., Grammar vs Lexis, Spelling vs Punctuation).
+Return strictly JSON matching the schema.`;
+
+      const payload = {
+        contents: [{
+          parts: [{ text: `WRITING PROMPT:\n${promptVal}\n\nSTUDENT PARAGRAPH:\n${essayVal}` }]
+        }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              scoreA: { type: "NUMBER" },
+              scoreL: { type: "NUMBER" },
+              scoreM: { type: "NUMBER" },
+              summaryA_en: { type: "STRING" },
+              summaryA_ar: { type: "STRING" },
+              summaryL_en: { type: "STRING" },
+              summaryL_ar: { type: "STRING" },
+              summaryM_en: { type: "STRING" },
+              summaryM_ar: { type: "STRING" },
+              issues: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    cat: { type: "STRING", enum: ["task", "lexis", "mech"] },
+                    title: { type: "STRING" },
+                    titleAr: { type: "STRING" },
+                    original: { type: "STRING" },
+                    hint: { type: "STRING" },
+                    hintAr: { type: "STRING" },
+                    example: { type: "STRING" }
+                  },
+                  required: ["cat", "title", "titleAr", "original", "hint", "hintAr", "example"]
+                }
+              }
+            },
+            required: ["scoreA", "scoreL", "scoreM", "summaryA_en", "summaryA_ar", "summaryL_en", "summaryL_ar", "summaryM_en", "summaryM_ar", "issues"]
+          }
+        }
+      };
+
+      try {
+        const data = await callGeminiAPI(payload);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty AI response');
+
+        const parsed = JSON.parse(rawText);
+
+        const validIssues = (parsed.issues || [])
+          .filter(it => it.original && essayVal.includes(it.original))
+          .map((it, idx) => ({ ...it, id: idx + 1 }));
+
+        const newDoc = {
+          id: 'Custom',
+          promptTitle: promptVal.length > 65 ? promptVal.slice(0, 65) + '…' : promptVal,
+          promptText: promptVal,
+          essayText: essayVal,
+          baseScores: {
+            a: Math.max(0, Math.min(3, roundQuarter(parsed.scoreA ?? 2.0))),
+            l: Math.max(0, Math.min(3, roundQuarter(parsed.scoreL ?? 1.5))),
+            m: Math.max(0, Math.min(2, roundQuarter(parsed.scoreM ?? 1.0)))
+          },
+          summaries: {
+            aEn: parsed.summaryA_en,
+            aAr: parsed.summaryA_ar,
+            lEn: parsed.summaryL_en,
+            lAr: parsed.summaryL_ar,
+            mEn: parsed.summaryM_en,
+            mAr: parsed.summaryM_ar
+          },
+          issues: validIssues
+        };
+
+        loadDocument(newDoc);
+        switchMode('diagnostic');
+        showToast(`Evaluated! Found ${validIssues.length} interactive feedback items.`);
+      } catch (err) {
+        errBox.innerHTML = 'Could not reach the AI evaluator right now. Please try again in a moment. <button onclick="openApiModal()" class="underline font-bold ml-1">(Teacher setup)</button>';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add('hidden');
+        btnText.textContent = 'Evaluate & Generate Feedback ✨';
+      }
+    }
+
+    // Filter & Selection
+    function setFilter(filter) {
+      activeFilter = filter;
+      renderFilterBar();
+      renderEssaySpans();
+      renderFeedbackCards();
+    }
+
+    function selectIssue(id, scrollCard) {
+      activeId = id;
+      renderEssaySpans();
+      renderFeedbackCards();
+
+      if (scrollCard) {
+        const card = document.getElementById(`card-${id}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+      setTimeout(() => {
+        const input = document.getElementById(`fix-input-${id}`);
+        if (input) input.focus();
+      }, 60);
+    }
+
+    // Helper to accept a verified fix
+    function acceptVerifiedFix(id, val, praiseMsg) {
+      fixes[id] = val;
+      delete fixAttempts[id];
+      delete fixFeedback[id];
+
+      const allFixed = ISSUES.length > 0 && ISSUES.every(i => fixes[i.id] !== undefined);
+      if (allFixed) {
+        playCelebrationSound();
+      } else {
+        playSuccessSound();
+      }
+
+      const nextUnfixed = ISSUES.find(i => fixes[i.id] === undefined);
+      if (nextUnfixed) {
+        activeId = nextUnfixed.id;
+      }
+
+      if (!freeEditDirty) {
+        syncFreeEditFromInline(false);
+      }
+      renderAll();
+      showToast(praiseMsg || (lang === 'ar' ? 'أحسنت! تصحيح صحيح ✓' : 'Great job! Correct fix ✓'));
+    }
+
+    // ==================== SMART AI-VERIFIED INLINE FIX ====================
+    async function applyFix(id) {
+      if (checkingId !== null) return;
+      const issue = ISSUES.find(i => i.id === id);
+      const input = document.getElementById(`fix-input-${id}`);
+      if (!issue || !input) return;
+
+      const val = input.value.trim();
+      if (!val) {
+        showToast(lang === 'ar' ? 'يرجى كتابة التصحيح أولاً.' : 'Please type a correction first.');
+        return;
+      }
+
+      // 1. Reject immediately if unchanged
+      if (val === issue.original.trim()) {
+        playErrorSound();
+        fixAttempts[id] = val;
+        fixFeedback[id] = {
+          en: 'You have not changed the phrase yet. Read the hint and edit the mistake!',
+          ar: 'لم تقم بتغيير العبارة بعد. اقرأ التوجيه وحاول تعديل الخطأ!'
+        };
+        renderFeedbackCards();
+        return;
+      }
+
+      // 2. Fast instant accept if it matches the reference example exactly
+      if (val === issue.example.trim()) {
+        acceptVerifiedFix(id, val);
+        return;
+      }
+
+      // 3. Smart AI verification (accepts valid alternative answers, rejects wrong ones)
+      checkingId = id;
+      fixAttempts[id] = val;
+      delete fixFeedback[id];
+      renderFeedbackCards();
+
+      const verifySystemPrompt = `You are a strict yet encouraging EFL English writing teacher verifying a student's inline correction.
+Decide whether the student's proposed replacement accurately fixes the targeted error in context AND does not introduce a new grammar, vocabulary, spelling, or punctuation error.
+- Accept ANY grammatically natural, context-appropriate alternative that resolves the issue (not just the reference example).
+- STRICTLY REJECT if the original error is still present, if it introduces a new error, if it is nonsense/unrelated, or if it fails capitalization/punctuation when the issue category is "mech".
+- Keep feedback brief (1-2 short sentences), warm, and Socratic (do not simply hand over the full answer if incorrect).
+Return strictly JSON.`;
+
+      const verifyPayload = {
+        contents: [{
+          parts: [{
+            text: `ESSAY CONTEXT:\n${currentDoc.essayText}\n\nTARGETED ERROR:\n- Category: ${issue.cat}\n- Rule: ${issue.title}\n- Hint given: ${issue.hint}\n- Original wrong phrase: "${issue.original}"\n- One valid example fix: "${issue.example}"\n\nSTUDENT'S PROPOSED FIX:\n"${val}"`
+          }]
+        }],
+        systemInstruction: { parts: [{ text: verifySystemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              is_correct: { type: "BOOLEAN" },
+              feedback_en: { type: "STRING" },
+              feedback_ar: { type: "STRING" }
+            },
+            required: ["is_correct", "feedback_en", "feedback_ar"]
+          }
+        }
+      };
+
+      try {
+        const data = await callGeminiAPI(verifyPayload);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty verifier response');
+        const parsed = JSON.parse(rawText);
+
+        checkingId = null;
+        if (parsed.is_correct) {
+          const toastMsg = lang === 'ar'
+            ? (parsed.feedback_ar || 'أحسنت! تصحيح سليم ✓')
+            : (parsed.feedback_en || 'Great job! Valid correction ✓');
+          acceptVerifiedFix(id, val, toastMsg);
+        } else {
+          playErrorSound();
+          fixFeedback[id] = {
+            en: parsed.feedback_en || 'Not quite right yet. Check the hint and try again!',
+            ar: parsed.feedback_ar || 'التصحيح غير دقيق بعد. راجع التوجيه وحاول مجدداً!'
+          };
+          renderFeedbackCards();
+          setTimeout(() => {
+            const el = document.getElementById(`fix-input-${id}`);
+            if (el) el.focus();
+          }, 50);
+        }
+      } catch (err) {
+        checkingId = null;
+        // Offline/fallback check: never blindly accept wrong text!
+        const looseMatch = issue.cat !== 'mech' &&
+          val.toLowerCase().replace(/\s+/g, ' ') === issue.example.trim().toLowerCase().replace(/\s+/g, ' ');
+        if (looseMatch) {
+          acceptVerifiedFix(id, val);
+        } else {
+          playErrorSound();
+          fixFeedback[id] = {
+            en: 'Not quite matching yet (AI verifier offline). Re-read the hint or click "Show example fix" to check.',
+            ar: 'الإجابة غير مطابقة بعد (المدقق الذكي غير متصل حالياً). راجع التوجيه أو اضغط «إظهار مثال للتصحيح» للتأكد.'
+          };
+          renderFeedbackCards();
+        }
+      }
+    }
+
+    function undoFix(id, event) {
+      if (event) event.stopPropagation();
+      delete fixes[id];
+      delete fixAttempts[id];
+      delete fixFeedback[id];
+      activeId = id;
+      if (!freeEditDirty) {
+        syncFreeEditFromInline(false);
+      }
+      renderAll();
+    }
+
+    function toggleExample(id, event) {
+      if (event) event.stopPropagation();
+      exampleRevealed[id] = !exampleRevealed[id];
+      renderFeedbackCards();
+    }
+
+    function useExample(id, event) {
+      if (event) event.stopPropagation();
+      const issue = ISSUES.find(i => i.id === id);
+      const input = document.getElementById(`fix-input-${id}`);
+      if (issue && input) {
+        input.value = issue.example;
+        fixAttempts[id] = issue.example;
+        delete fixFeedback[id];
+        input.focus();
+      }
+    }
+
+    function resetAllFixes() {
+      Object.keys(fixes).forEach(k => delete fixes[k]);
+      Object.keys(fixAttempts).forEach(k => delete fixAttempts[k]);
+      Object.keys(fixFeedback).forEach(k => delete fixFeedback[k]);
+      Object.keys(exampleRevealed).forEach(k => delete exampleRevealed[k]);
+      checkingId = null;
+      freeEditDirty = false;
+      activeId = ISSUES.length > 0 ? ISSUES[0].id : null;
+      activeFilter = 'all';
+      renderAll();
+      syncFreeEditFromInline(false);
+      showToast(lang === 'ar' ? 'تمت إعادة ضبط جميع التصحيحات.' : 'All fixes have been reset.');
+    }
+
+    // ==================== FINAL DRAFT & FB PREVIEW ====================
+    function getFullRevisedText() {
+      const paragraphs = Array.from(document.querySelectorAll('#annotatedEssay p'));
+      return paragraphs.map(p => {
+        const clone = p.cloneNode(true);
+        clone.querySelectorAll('.hl-check').forEach(el => el.remove());
+        return clone.textContent.replace(/\s+/g, ' ').trim();
+      }).join('\n\n');
+    }
+
+    function syncFreeEditFromInline(notify) {
+      const text = getFullRevisedText();
+      const area = document.getElementById('freeEditArea');
+      if (area) {
+        area.value = text;
+        freeEditDirty = false;
+        updateFbPreviewFromText(text);
+        if (notify) {
+          showToast(lang === 'ar' ? 'تمت مزامنة التصحيحات!' : 'Synced with your inline fixes!');
+        }
+      }
+    }
+
+    function updateFbPreviewFromText(text) {
+      const preview = document.getElementById('fbPreviewBody');
+      if (preview) preview.textContent = text;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const badge = document.getElementById('wordCountBadge');
+      if (badge) badge.textContent = `${words} words`;
+    }
+
+    function copyFinalDraft() {
+      const area = document.getElementById('freeEditArea');
+      if (!area) return;
+      area.select();
+      try {
+        document.execCommand('copy');
+        showToast(lang === 'ar' ? 'تم نسخ المسودة النهائية!' : 'Final draft copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy automatically.');
+      }
+    }
+
+    // ==================== ARABIC IDEA HELPER (GEMINI API) ====================
+    function useArabicStarter(text) {
+      const input = document.getElementById('arabicIdeaInput');
+      input.value = text;
+      input.focus();
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 2) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (response.ok) return response;
+          if (response.status === 429 || response.status >= 500) {
+            if (attempt < maxRetries) {
+              await new Promise(r => setTimeout(r, delay));
+              delay *= 2;
+              continue;
+            }
+          }
+          throw new Error(`HTTP ${response.status}`);
+        } catch (err) {
+          if (attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+          } else {
+            throw err;
+          }
+        }
+      }
+    }
+
+    async function formulateArabicIdea() {
+      const inputEl = document.getElementById('arabicIdeaInput');
+      const arabicText = inputEl.value.trim();
+      const errorBox = document.getElementById('helperErrorBox');
+      const resultCard = document.getElementById('helperResultCard');
+      const btn = document.getElementById('btnFormulateIdea');
+      const spinner = document.getElementById('helperSpinner');
+      const btnText = document.getElementById('helperBtnText');
+
+      errorBox.classList.add('hidden');
+      if (!arabicText) {
+        errorBox.textContent = 'الرجاء كتابة فكرتك بالعربية أولاً أو اختيار إحدى الأفكار الجاهزة أعلاه.';
+        errorBox.classList.remove('hidden');
+        inputEl.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      btnText.textContent = 'جارٍ الصياغة...';
+
+      const systemPrompt = `You are a kind, encouraging English teacher helping a beginner/weak Tunisian Arabic-speaking EFL student write an English paragraph.
+Convert the student's Arabic (or Tunisian dialect) idea into ONE clear, natural, simple A2/B1-level English sentence.
+Return strictly JSON matching the schema.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: `Writing topic: ${currentDoc.promptTitle}\nStudent's Arabic idea: "${arabicText}"` }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              simple_english: { type: "STRING" },
+              vocab_breakdown: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    word: { type: "STRING" },
+                    meaning_ar: { type: "STRING" }
+                  },
+                  required: ["word", "meaning_ar"]
+                }
+              },
+              writing_tip_ar: { type: "STRING" }
+            },
+            required: ["simple_english", "vocab_breakdown", "writing_tip_ar"]
+          }
+        }
+      };
+
+      try {
+        const data = await callGeminiAPI(payload);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty response');
+
+        const parsed = JSON.parse(rawText);
+        lastHelperSentence = parsed.simple_english || '';
+
+        document.getElementById('helperEnglishOut').textContent = lastHelperSentence;
+        document.getElementById('helperTipOut').textContent = parsed.writing_tip_ar || '';
+
+        const vocabList = document.getElementById('helperVocabList');
+        vocabList.innerHTML = (parsed.vocab_breakdown || []).map(v => `
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+            <strong class="font-sans text-indigo-700" dir="ltr">${escapeHtml(v.word)}</strong>
+            <span class="text-slate-300">|</span>
+            <span class="text-slate-700">${escapeHtml(v.meaning_ar)}</span>
+          </span>
+        `).join('');
+
+        resultCard.classList.remove('hidden');
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        errorBox.innerHTML = 'تعذر الاتصال بالمساعد الذكي حالياً. يرجى المحاولة بعد قليل. <button onclick="openApiModal()" class="underline font-bold mr-1">(إعدادات الأستاذ)</button>';
+        errorBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add('hidden');
+        btnText.textContent = 'صياغة بالإنجليزية البسيطة ✨';
+      }
+    }
+
+    function copyHelperSentence() {
+      if (!lastHelperSentence) return;
+      const temp = document.createElement('textarea');
+      temp.value = lastHelperSentence;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(lang === 'ar' ? 'تم نسخ الجملة الإنجليزية!' : 'English sentence copied!');
+      } catch (e) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function insertHelperSentence() {
+      if (!lastHelperSentence) return;
+      const area = document.getElementById('freeEditArea');
+      if (!freeEditDirty) {
+        syncFreeEditFromInline(false);
+      }
+      const current = area.value.trim();
+      area.value = current ? `${current}\n\n${lastHelperSentence}` : lastHelperSentence;
+      freeEditDirty = true;
+      updateFbPreviewFromText(area.value);
+      showToast(lang === 'ar' ? 'تمت إضافة الجملة إلى مسودتك النهائية!' : 'Sentence inserted into your Final Draft!');
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      renderScoresAndProgress();
+      renderBilingualLabels();
+      renderFilterBar();
+      renderEssaySpans();
+      renderFeedbackCards();
+    }
+
+    function renderBilingualLabels() {
+      const isAr = lang === 'ar';
+      const dir = isAr ? 'rtl' : 'ltr';
+
+      ['critABox', 'critLBox', 'critMBox'].forEach(id => {
+        const el = document.getElementById(id);
+        el.setAttribute('dir', dir);
+        el.classList.toggle('font-ar', isAr);
+      });
+
+      document.getElementById('critATitle').textContent = isAr ? 'الالتزام بالمهمة والمحتوى' : 'Task & Content';
+      document.getElementById('critADesc').textContent = isAr
+        ? currentDoc.summaries.aAr
+        : currentDoc.summaries.aEn;
+
+      document.getElementById('critLTitle').textContent = isAr ? 'المفردات والقواعد' : 'Lexis & Grammar';
+      document.getElementById('critLDesc').textContent = isAr
+        ? currentDoc.summaries.lAr
+        : currentDoc.summaries.lEn;
+
+      document.getElementById('critMTitle').textContent = isAr ? 'الإملاء وعلامات الترقيم' : 'Mechanics';
+      document.getElementById('critMDesc').textContent = isAr
+        ? currentDoc.summaries.mAr
+        : currentDoc.summaries.mEn;
+
+      const instr = document.getElementById('essayInstructionText');
+      instr.textContent = isAr
+        ? 'اضغط على أي عبارة ملونة في النص لتصحيحها مباشرة'
+        : 'Click any highlighted phrase below to fix it inline';
+      instr.classList.toggle('font-ar', isAr);
+
+      const panelTitle = document.getElementById('feedbackPanelTitle');
+      panelTitle.textContent = isAr ? 'بطاقات التوجيه والتصحيح التفاعلي' : 'Socratic Scaffolding & Fix Cards';
+      panelTitle.classList.toggle('font-ar', isAr);
+    }
+
+    function renderScoresAndProgress() {
+      const total = ISSUES.length;
+      const fixedCount = Object.keys(fixes).length;
+      const isAr = lang === 'ar';
+
+      const taskFixed = ISSUES.filter(i => i.cat === 'task' && fixes[i.id] !== undefined).length;
+      const taskTotal = ISSUES.filter(i => i.cat === 'task').length;
+
+      const lexisFixed = ISSUES.filter(i => i.cat === 'lexis' && fixes[i.id] !== undefined).length;
+      const lexisTotal = ISSUES.filter(i => i.cat === 'lexis').length;
+
+      const mechFixed = ISSUES.filter(i => i.cat === 'mech' && fixes[i.id] !== undefined).length;
+      const mechTotal = ISSUES.filter(i => i.cat === 'mech').length;
+
+      const baseA = currentDoc.baseScores.a;
+      const baseL = currentDoc.baseScores.l;
+      const baseM = currentDoc.baseScores.m;
+
+      const gainA = taskTotal > 0 ? Math.min(3.0 - baseA, 0.25) : 0;
+      const gainL = lexisTotal > 0 ? Math.min(3.0 - baseL, 1.50) : 0;
+      const gainM = mechTotal > 0 ? Math.min(2.0 - baseM, 0.50) : 0;
+
+      const scoreA = roundQuarter(taskTotal > 0 ? baseA + (taskFixed / taskTotal) * gainA : baseA);
+      const scoreL = roundQuarter(lexisTotal > 0 ? baseL + (lexisFixed / lexisTotal) * gainL : baseL);
+      const scoreM = roundQuarter(mechTotal > 0 ? baseM + (mechFixed / mechTotal) * gainM : baseM);
+      const overall = roundQuarter(scoreA + scoreL + scoreM);
+      const maxProjected = roundQuarter(Math.min(8.0, baseA + gainA + baseL + gainL + baseM + gainM));
+
+      document.getElementById('overallScoreVal').textContent = overall.toFixed(2);
+      document.getElementById('scoreA').textContent = scoreA.toFixed(2);
+      document.getElementById('scoreL').textContent = scoreL.toFixed(2);
+      document.getElementById('scoreM').textContent = scoreM.toFixed(2);
+
+      const circumference = 314.16;
+      document.getElementById('overallGauge').style.strokeDashoffset = circumference * (1 - overall / 8.0);
+      document.getElementById('barA').style.width = `${(scoreA / 3.0) * 100}%`;
+      document.getElementById('barL').style.width = `${(scoreL / 3.0) * 100}%`;
+      document.getElementById('barM').style.width = `${(scoreM / 2.0) * 100}%`;
+
+      const badge = document.getElementById('scoreStatusBadge');
+      const dot = document.getElementById('scoreStatusDot');
+      const statusText = document.getElementById('scoreStatusText');
+      const heading = document.getElementById('scoreHeading');
+      const subtext = document.getElementById('scoreSubtext');
+
+      heading.classList.toggle('font-ar', isAr);
+      subtext.classList.toggle('font-ar', isAr);
+
+      if (fixedCount > 0) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 transition-colors';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+        statusText.textContent = isAr ? 'النتيجة المتوقعة (بتدرج 0.25)' : 'Projected Score (0.25 Scale)';
+        heading.textContent = fixedCount === total
+          ? (isAr ? 'مراجعة ممتازة!' : 'Excellent Revision!')
+          : (isAr ? 'تحسن رائع!' : 'Improving Nicely!');
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200/80 transition-colors';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-500';
+        statusText.textContent = isAr ? 'التقييم الأولي (الممتحِن التونسي)' : 'Tunisian Examiner Score';
+        heading.textContent = isAr ? 'أساس جيد' : 'Solid Foundation';
+      }
+
+      subtext.innerHTML = isAr
+        ? `اضغط على أي عبارة ملونة لتصحيحها وشاهد نتيجتك ترتفع نحو <span class="font-semibold text-emerald-700">${maxProjected.toFixed(2)} / 8.00</span>.`
+        : `Click any highlighted phrase to fix it and watch your projected score climb toward <span class="font-semibold text-emerald-700">${maxProjected.toFixed(2)} / 8.00</span>.`;
+
+      const pct = total > 0 ? (fixedCount / total) * 100 : 100;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+      document.getElementById('topProgressText').textContent = isAr
+        ? `${fixedCount} / ${total} تم تصحيحها`
+        : `${fixedCount} / ${total} fixed`;
+    }
+
+    function renderFilterBar() {
+      const isAr = lang === 'ar';
+      const fixedCount = Object.keys(fixes).length;
+      const counts = {
+        all: ISSUES.length,
+        task: ISSUES.filter(i => i.cat === 'task').length,
+        lexis: ISSUES.filter(i => i.cat === 'lexis').length,
+        mech: ISSUES.filter(i => i.cat === 'mech').length,
+        fixed: fixedCount
+      };
+
+      const pills = [
+        { key: 'all', label: isAr ? `الكل (${counts.all})` : `All Issues (${counts.all})` },
+        { key: 'task', label: isAr ? `المهمة والمحتوى (${counts.task})` : `Task & Content (${counts.task})` },
+        { key: 'lexis', label: isAr ? `المفردات والقواعد (${counts.lexis})` : `Lexis & Grammar (${counts.lexis})` },
+        { key: 'mech', label: isAr ? `الإملاء والترقيم (${counts.mech})` : `Mechanics (${counts.mech})` },
+        { key: 'fixed', label: isAr ? `تم تصحيحها (${counts.fixed})` : `Fixed (${counts.fixed})` }
+      ];
+
+      document.getElementById('essayFilterBar').innerHTML = pills.map(p => {
+        const isActive = activeFilter === p.key;
+        let cls = 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+        if (isActive) {
+          cls = p.key === 'fixed'
+            ? 'bg-emerald-600 text-white shadow-sm'
+            : 'bg-slate-900 text-white shadow-sm';
+        }
+        return `<button onclick="setFilter('${p.key}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${isAr ? 'font-ar' : ''} ${cls}">${p.label}</button>`;
+      }).join('');
+    }
+
+    function renderEssaySpans() {
+      ISSUES.forEach(issue => {
+        const el = document.getElementById(`span-${issue.id}`);
+        if (!el) return;
+        const isFixed = fixes[issue.id] !== undefined;
+        const isActive = activeId === issue.id;
+
+        const matchesFilter =
+          activeFilter === 'all' ||
+          (activeFilter === 'fixed' && isFixed) ||
+          (activeFilter === issue.cat);
+
+        const baseCls = isFixed ? 'hl-fixed' : `hl-${issue.cat}`;
+        el.className = `hl-span ${baseCls} ${isActive ? 'hl-active' : ''} ${matchesFilter ? '' : 'hl-dimmed'}`;
+
+        if (isFixed) {
+          el.innerHTML = `${escapeHtml(fixes[issue.id])}<span class="hl-check text-emerald-600 text-xs ml-1 font-bold">✓</span>`;
+        } else {
+          el.textContent = issue.original;
+        }
+      });
+    }
+
+    function renderFeedbackCards() {
+      const isAr = lang === 'ar';
+      const dir = isAr ? 'rtl' : 'ltr';
+      const fontCls = isAr ? 'font-ar' : '';
+      const container = document.getElementById('feedbackList');
+      const visible = ISSUES.filter(issue => {
+        const isFixed = fixes[issue.id] !== undefined;
+        if (activeFilter === 'all') return true;
+        if (activeFilter === 'fixed') return isFixed;
+        return issue.cat === activeFilter;
+      });
+
+      document.getElementById('visibleCountLabel').textContent = isAr
+        ? `${visible.length} ملاحظات`
+        : `${visible.length} ${visible.length === 1 ? 'issue' : 'issues'}`;
+
+      if (visible.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center ${fontCls}" dir="${dir}">
+            <p class="text-sm font-semibold text-slate-600">${isAr ? 'لا توجد عناصر في هذا التصنيف حالياً.' : 'No items in this filter yet.'}</p>
+            <p class="text-xs text-slate-400 mt-1">${isAr ? 'اضغط على أي عبارة ملونة في النص لتطبيق أول تصحيح!' : 'Click a highlighted phrase in the essay to apply your first fix!'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visible.map(issue => {
+        const meta = CAT_META[issue.cat];
+        const isFixed = fixes[issue.id] !== undefined;
+        const isActive = activeId === issue.id;
+        const isChecking = checkingId === issue.id;
+        const showEx = !!exampleRevealed[issue.id];
+        const errFb = fixFeedback[issue.id];
+        const titleText = isAr ? issue.titleAr : issue.title;
+        const hintText = isAr ? issue.hintAr : issue.hint;
+        const catLabel = isAr ? meta.shortAr : meta.short;
+        const inputVal = fixes[issue.id] !== undefined
+          ? fixes[issue.id]
+          : (fixAttempts[issue.id] !== undefined ? fixAttempts[issue.id] : issue.original);
+
+        if (isFixed && !isActive) {
+          return `
+            <div id="card-${issue.id}" onclick="selectIssue(${issue.id}, false)" dir="${dir}"
+              class="bg-emerald-50/60 rounded-2xl border border-emerald-200/80 p-3.5 cursor-pointer hover:border-emerald-300 transition-all ${fontCls}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                    ✓ ${isAr ? 'تم التصحيح' : 'Fixed'}
+                  </span>
+                  <span class="text-xs font-bold text-slate-800 truncate">${titleText}</span>
+                </div>
+                <button onclick="undoFix(${issue.id}, event)"
+                  class="text-[11px] font-semibold text-slate-500 hover:text-rose-600 px-2 py-0.5 rounded hover:bg-white transition-colors flex-shrink-0">
+                  ${isAr ? 'تراجع / تعديل' : 'Undo / Edit'}
+                </button>
+              </div>
+              <div class="mt-2 text-xs flex flex-wrap items-center gap-1.5" dir="ltr">
+                <span class="line-through text-slate-400 font-mono">${escapeHtml(issue.original)}</span>
+                <span class="text-emerald-600 font-bold">→</span>
+                <span class="font-semibold text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-200/70 font-sans">${escapeHtml(fixes[issue.id])}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div id="card-${issue.id}" onclick="selectIssue(${issue.id}, false)" dir="${dir}"
+            class="bg-white rounded-2xl border p-4 cursor-pointer transition-all duration-200 shadow-sm ${fontCls} ${
+              isActive ? meta.activeRing : 'border-slate-200/90 hover:border-slate-300'
+            }">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${meta.badge}">
+                  <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
+                  ${catLabel}
+                </span>
+                <span class="text-xs font-bold text-slate-800">${titleText}</span>
+              </div>
+              ${isFixed ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">${isAr ? 'تم ✓' : 'Fixed ✓'}</span>` : ''}
+            </div>
+
+            <div dir="ltr" class="mt-2.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs font-mono text-slate-700 text-left">
+              “${escapeHtml(issue.original)}”
+            </div>
+
+            <p class="mt-2.5 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+              <span class="font-semibold text-slate-800">${isAr ? 'توجيه:' : 'Hint:'}</span> ${hintText}
+            </p>
+
+            ${isActive ? `
+              <div onclick="event.stopPropagation()" class="mt-3.5 pt-3 border-t border-slate-100 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label for="fix-input-${issue.id}" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    ${isAr ? 'تصحيحك (بالإنجليزية)' : 'Your Correction'}
+                  </label>
+                  <button onclick="toggleExample(${issue.id}, event)" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700">
+                    ${showEx ? (isAr ? 'إخفاء المثال' : 'Hide example fix') : (isAr ? 'إظهار مثال للتصحيح' : 'Show example fix')}
+                  </button>
+                </div>
+
+                ${showEx ? `
+                  <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-indigo-50/70 border border-indigo-100 text-xs">
+                    <span class="text-indigo-900">${isAr ? 'مثال:' : 'Example:'} <strong class="font-semibold font-sans" dir="ltr">${escapeHtml(issue.example)}</strong></span>
+                    <button onclick="useExample(${issue.id}, event)" class="text-[11px] font-bold text-indigo-700 hover:underline">${isAr ? 'استخدام' : 'Use'}</button>
+                  </div>
+                ` : ''}
+
+                <div class="flex items-center gap-2" dir="ltr">
+                  <input id="fix-input-${issue.id}" type="text"
+                    value="${escapeHtml(inputVal)}"
+                    ${isChecking ? 'disabled' : ''}
+                    onkeydown="if(event.key === 'Enter') applyFix(${issue.id})"
+                    class="flex-1 min-w-0 rounded-xl border ${errFb ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300'} px-3 py-2 text-xs sm:text-sm font-sans text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 disabled:opacity-60"
+                    placeholder="Type corrected phrase..." />
+                  <button onclick="applyFix(${issue.id})" ${isChecking ? 'disabled' : ''}
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors flex-shrink-0 flex items-center gap-1.5 disabled:opacity-60 ${fontCls}">
+                    ${isChecking ? `
+                      <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      <span>${isAr ? 'جارٍ التحقق...' : 'Checking...'}</span>
+                    ` : `
+                      <span>${isAr ? 'تحقق وتطبيق' : 'Check & Apply'}</span>
+                    `}
+                  </button>
+                </div>
+
+                ${errFb ? `
+                  <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs leading-relaxed flex items-start gap-2 ${fontCls}" dir="${dir}">
+                    <span class="font-bold flex-shrink-0">✕</span>
+                    <span>${escapeHtml(isAr ? errFb.ar : errFb.en)}</span>
+                  </div>
+                ` : ''}
+              </div>
+            ` : `
+              <div class="mt-2.5 text-[11px] font-semibold text-indigo-600 flex items-center gap-1">
+                <span>${isAr ? 'اضغط لكتابة تصحيحك' : 'Click to type your fix'}</span>
+                <span>${isAr ? '←' : '→'}</span>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Initialize safely
+    function initApp() {
+      document.getElementById('newPromptInput').value = DEFAULT_DOC.promptText;
+      document.getElementById('newEssayInput').value = DEFAULT_DOC.essayText;
+      buildAnnotatedEssay();
+      renderAll();
+      syncFreeEditFromInline(false);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
